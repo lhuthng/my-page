@@ -9,6 +9,7 @@
 	import FacebookButton from './buttons/FacebookButton.svelte';
 	import GithubButton from './buttons/GithubButton.svelte';
 	import HomeButton from './buttons/HomeButton.svelte';
+	import InstrumentButton from './buttons/InstrumentButton.svelte';
 	import LinkedinButton from './buttons/LinkedinButton.svelte';
 	import ProjectButton from './buttons/ProjectButton.svelte';
 	import SeriesButton from './buttons/SeriesButton.svelte';
@@ -21,6 +22,7 @@
 		[ProjectButton, 'Projects', '/projects', 'projects'],
 		[SeriesButton, 'Series', '/series', 'series'],
 		[AudiobookButton, 'Audiobooks', '/audiobooks', 'audiobooks'],
+		[InstrumentButton, 'Sampler', '/instrument', 'instrument'],
 		[AboutButton, 'About', '/about', 'about'],
 		[DashboardButton, 'Dashboard', '/dashboard', 'dashboard', true]
 	];
