@@ -31,7 +31,7 @@
  * chapters ahead of the playhead in hand so the boundary is never a stall.
  */
 
-import { ChunkedAudio, offsetForTime, readChunkTable } from './audio-chunks.js';
+import { ChunkedAudio, offsetForTime, readChunkTable, resolveChunkUrls } from './audio-chunks.js';
 
 const STORAGE_PREFIX = 'audiobook-player:';
 /** Writing localStorage on every `timeupdate` would fire ~4x/second. */
@@ -446,9 +446,15 @@ export class AudiobookPlayer {
 	/** One chapter's chunk table, or null when it has none. */
 	async #chapterTable(track) {
 		try {
-			const response = await fetch(`${track.url}/manifest`);
+			const manifestUrl = `${track.url}/manifest`;
+			const response = await fetch(manifestUrl);
 			if (!response.ok) return null;
-			return readChunkTable(await response.json());
+			const table = readChunkTable(await response.json());
+			if (!table) return null;
+			// Chunk URLs are backend-relative; resolved here rather than left to
+			// the browser, which would resolve them against whatever page the
+			// listener happens to be on and 404 every one of them.
+			return resolveChunkUrls(table, response.url || manifestUrl, globalThis.location?.href);
 		} catch {
 			return null;
 		}

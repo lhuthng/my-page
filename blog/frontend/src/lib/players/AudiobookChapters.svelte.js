@@ -33,6 +33,16 @@ export class AudiobookChapters {
 	loaded = $state([]);
 	/** Window starts being fetched right now. */
 	pending = $state([]);
+	/**
+	 * Bumped every time a window lands in `tracks`.
+	 *
+	 * `tracks` is deliberately not reactive, so this counter is the one reactive
+	 * fact that says "the playlist changed": a renderer that draws rows from
+	 * `trackAt` reads it so the rows it drew as loading are redrawn when their
+	 * chapters arrive. Without it a page stayed a column of skeleton rows until
+	 * something else — a page change — happened to rebuild the list.
+	 */
+	revision = $state(0);
 
 	#slug;
 	#base;
@@ -197,5 +207,8 @@ export class AudiobookChapters {
 		if (loaded.size !== this.loaded.length) {
 			this.loaded = [...loaded].sort((a, b) => a - b);
 		}
+
+		// Whatever else this answer covered, `tracks` has new chapters in it now.
+		this.revision += 1;
 	}
 }

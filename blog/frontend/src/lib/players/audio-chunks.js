@@ -82,6 +82,38 @@ export function readChunkTable(payload) {
 }
 
 /**
+ * A chunk table whose relative URLs have been resolved to fetchable ones.
+ *
+ * The backend names a chunk as a path from its own root
+ * (`media/i/<short>/chunk/0`) or, when the audio lives on the bucket, as a
+ * signed absolute URL. Handed to `fetch` as-is, the path resolves against the
+ * page the listener is on — so the very same chapter 404s from
+ * `/audiobooks/<slug>` and would work from `/` — and every chunk fails, leaving
+ * the plain stream as the only way to play. Resolving against the media root
+ * (the manifest's directory, less the media path itself) is what the macOS
+ * client does with its API base.
+ *
+ * Absolute URLs pass through untouched: a signed chunk URL already names its
+ * own origin and must not be rewritten.
+ */
+export function resolveChunkUrls(table, manifestUrl, baseHref = 'http://localhost/') {
+	if (!table || !Array.isArray(table.chunks)) return table;
+
+	const manifest = new URL(manifestUrl, baseHref);
+	// `.../media/i/<short>/manifest` -> `.../` (the media root).
+	const root = new URL(manifest.href.replace(/\/manifest$/, '').replace(/media\/i\/[^/]+$/, ''));
+
+	return {
+		...table,
+		chunks: table.chunks.map((chunk) =>
+			typeof chunk.url === 'string' && chunk.url.includes('://')
+				? chunk
+				: { ...chunk, url: new URL(chunk.url.replace(/^\/+/, ''), root).href }
+		)
+	};
+}
+
+/**
  * Byte offset for a playback position.
  *
  * The library is constant-bitrate mono mp3, so position and offset are the same

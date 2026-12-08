@@ -438,7 +438,10 @@ class PlayerScreen extends StatelessWidget {
             ),
             const SizedBox(width: 8),
             SizedBox(
-              width: 28,
+              // Sized for the widest chapter number a book can hold. At 28 a
+              // four-digit chapter was clipped to its first three digits, so
+              // 1,152 chapters all read as "114" and "115".
+              width: 34,
               child: Text(
                 '${track.number}',
                 textAlign: TextAlign.right,

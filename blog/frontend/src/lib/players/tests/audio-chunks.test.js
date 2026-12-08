@@ -8,6 +8,7 @@ import {
 	offsetForTime,
 	prefixThrough,
 	readChunkTable,
+	resolveChunkUrls,
 	sha256Hex
 } from '../audio-chunks.js';
 
@@ -143,6 +144,53 @@ test('an unusable table reads as absent rather than throwing', () => {
 		}),
 		null
 	);
+});
+
+test('a chunk path resolves against the media root, not the page', () => {
+	// Left to the browser, `media/i/<short>/chunk/0` resolves against the page
+	// the listener is on, so the same chapter 404s from `/audiobooks/<slug>`.
+	const table = tableWith(2);
+	const resolved = resolveChunkUrls(
+		{
+			...table,
+			chunks: table.chunks.map((chunk) => ({
+				...chunk,
+				url: `media/i/chapter/chunk/${chunk.index}`
+			}))
+		},
+		'https://api.example.test/media/i/chapter/manifest'
+	);
+
+	assert.deepEqual(
+		resolved.chunks.map((chunk) => chunk.url),
+		[
+			'https://api.example.test/media/i/chapter/chunk/0',
+			'https://api.example.test/media/i/chapter/chunk/1'
+		]
+	);
+});
+
+test('the proxied media root keeps its prefix', () => {
+	// Without BACKEND_ORIGIN media is fetched through `/api`, and a chunk that
+	// lost that prefix would not reach the same proxy.
+	const resolved = resolveChunkUrls(
+		tableWith(1),
+		'/api/media/i/chapter/manifest',
+		'https://site.example.test/audiobooks/book'
+	);
+
+	assert.equal(resolved.chunks[0].url, 'https://site.example.test/api/media/i/chapter/chunk/0');
+});
+
+test('a signed chunk URL is never rewritten', () => {
+	const table = tableWith(1);
+	const signed = 'https://bucket.example.test/audio/chunk/0?signature=abc';
+	const resolved = resolveChunkUrls(
+		{ ...table, chunks: [{ ...table.chunks[0], url: signed }] },
+		'https://api.example.test/media/i/chapter/manifest'
+	);
+
+	assert.equal(resolved.chunks[0].url, signed);
 });
 
 test('a position maps onto an offset, clamped to the chapter', () => {

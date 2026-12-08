@@ -459,7 +459,10 @@ class _BookCard extends StatelessWidget {
                 child: Stack(
                   children: [
                     Positioned.fill(
-                      child: CoverImage(url: book.coverUrl),
+                      // The card's own radius, not the cover's default 7: a
+                      // tighter frame sat inside the 10px card and left two
+                      // curves fighting at the top corners.
+                      child: CoverImage(url: book.coverUrl, radius: 10),
                     ),
                     if (book.isVietnameseTranslation)
                       const Positioned(
@@ -473,7 +476,15 @@ class _BookCard extends StatelessWidget {
                       bottom: 0,
                       child: Container(
                         height: 26,
-                        color: Colors.white.withValues(alpha: 0.88),
+                        // Rounded on the bottom edge it sits on, so it follows
+                        // the cover's corners instead of cutting square across
+                        // them.
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.88),
+                          borderRadius: const BorderRadius.vertical(
+                            bottom: Radius.circular(10),
+                          ),
+                        ),
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [

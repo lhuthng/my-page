@@ -589,6 +589,13 @@
 			return orderedTracks.map(({ track, index }) => ({ kind: 'chapter', track, index }));
 		}
 
+		// `trackAt` reads a plain array, so this derived would not otherwise know
+		// that the window it drew as loading rows has landed: the page then kept
+		// its skeletons until an unrelated change (a page flip) rebuilt the list,
+		// which is exactly the "go to page 57, see nothing, come back, see it"
+		// behaviour. The revision counter is that missing dependency.
+		void chapterSource.revision;
+
 		if (browsingWholeBook) {
 			const start = pageStart(displayPage, pageSize);
 			return orderedTracks.slice(start, start + pageSize).map(({ track, index }) => ({
